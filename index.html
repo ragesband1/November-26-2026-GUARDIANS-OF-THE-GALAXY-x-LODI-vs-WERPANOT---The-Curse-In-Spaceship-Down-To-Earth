@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUARDIANS OF THE GALAXY x LODI vs WERPANOT - The Curse In Spaceship Down To Earth</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#000;color:#fff;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;padding:8px;font-size:11px;pointer-events:none}
+  #hud div{background:rgba(0,0,0,.8);padding:6px 10px;border-radius:20px;border:1px solid #ffe600}
+  #hud b{color:#ffe600}
+  #hpBar{height:8px;background:#333;border-radius:10px;overflow:hidden;margin-top:3px}
+  #hpFill{height:100%;background:linear-gradient(90deg,#00ff88,#ffe600);width:100%}
+  #bossWrap{position:fixed;top:58px;left:10px;right:10px;z-index:20;display:none;background:rgba(255,0,0,.2);border:2px solid #ff0000;border-radius:12px;padding:6px;text-align:center;font-size:12px}
+  #bossFill{height:10px;background:linear-gradient(90deg,#ff0000,#ff6b00);width:100%;transition:width .3s}
+  #bossBar{height:10px;background:#333;border-radius:10px;overflow:hidden;margin-top:4px}
+  #menu{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 20%, #2a0a4a 0%, #000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;overflow-y:auto}
+  #menu h1{font-size:28px;line-height:1.1;background:linear-gradient(90deg,#00ff88,#ffe600,#ff00a8,#00ccff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  #menu p{font-size:13px;line-height:1.6;max-width:650px;margin:8px 0}
+  button{padding:12px 18px;border:none;border-radius:12px;font-weight:bold;cursor:pointer;margin:4px;font-size:14px}
+  .y{background:#ffe600}.g{background:#00ff88}.r{background:#ff3b6b;color:#fff}.b{background:#00ccff}.p{background:#ff00a8;color:#fff}
+  #controls{position:fixed;bottom:8px;left:0;right:0;z-index:30;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none}
+  #controls div{display:flex;gap:6px;pointer-events:auto}
+  #controls button{width:58px;height:58px;border-radius:50%;border:2px solid #ffe600;background:rgba(0,0,0,.7);color:#fff;font-size:22px}
+  #storyBox{position:fixed;bottom:0;left:0;right:0;z-index:40;background:linear-gradient(to top, rgba(0,0,0,.95), transparent);padding:20px 14px 85px;text-align:center;display:none}
+  #storyBox h2{color:#ffe600;font-size:18px}
+  #storyBox p{font-size:13px;line-height:1.6;max-width:700px;margin:8px auto}
+  #toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#ffe600;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;z-index:60;display:none;font-size:12px}
+  #charSelect{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+  .char{width:72px;height:72px;border-radius:14px;background:#222;border:2px solid #333;cursor:pointer;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .char span{font-size:9px;font-weight:bold}
+  .char.sel{border-color:#ffe600;box-shadow:0 0 15px #ffe600;background:#333}
+  #flash{position:fixed;inset:0;background:radial-gradient(circle, rgba(255,0,0,.4), transparent);z-index:5;pointer-events:none;opacity:0;transition:opacity .2s}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<div id="flash"></div>
+<div id="hud">
+  <div>🌌 WAVE: <b id="hudWave">1</b></div>
+  <div>🐶 <span id="hudChar">LODI</span> HP: <b id="hudHP">100</b><div id="hpBar"><div id="hpFill"></div></div></div>
+  <div>⭐ SCORE: <b id="hudScore">0</b></div>
+  <div>👹 SHOKOYS: <b id="hudEnemies">0</b></div>
+  <div>🧑 TUNNEL: <b id="hudCiv">10 / 10 SAFE</b></div>
+  <div>💎 GEMS: <b id="hudGems">0 / 10</b></div>
+</div>
+<div id="bossWrap"><b>👹 WERPANOT - BOSS HP: <span id="bossHP">500</span></b><div id="bossBar"><div id="bossFill"></div></div><small>Patayin mo si Werpanot bago nya kainin lahat ng tao sa Tunnel!</small></div>
+<div id="toast"></div>
+
+<div id="storyBox">
+  <h2 id="storyTitle">CHAPTER 1 - GUARDIANS x LODI</h2>
+  <p id="storyText"></p>
+  <button class="y" onclick="startGame()">▶ START BATTLE!</button>
+  <button class="g" onclick="speakStory()">🔊 BASAHIN</button>
+</div>
+
+<div id="menu">
+  <h1>🌌 GUARDIANS<br>OF THE GALAXY<br>x LODI<br>VS WERPANOT</h1>
+  <p><b>THE CURSE IN SPACESHIP DOWN TO EARTH</b><br>
+  Si <b>Werpanot</b> kinain na 100% ng Earth! Dumating ang <b>Guardians of the Galaxy</b> para tumulong kay <b>Lodi</b>!<br>
+  Pero <b>DUMARAMI</b> ang <b>Animal Shokoys</b> — Aso Shokoy, Pusa Shokoy, Manok Shokoy, Baboy Shokoy, Baka Shokoy, Kabayo Shokoy!<br>
+  Yung mga <b>inosenteng tao</b>, nagtatago sa <b>TUNNEL</b> — pag nakapasok ang Shokoy sa Tunnel at nakain sila, <b>GAME OVER!</b><br>
+  <b>GOAL:</b> Protektahan ang Tunnel, patayin ang Shokoys, talunin si Werpanot!</p>
+  <p><b>PILIIN MO CHARACTER MO:</b></p>
+  <div id="charSelect">
+    <div class="char sel" data-char="LODI" onclick="selectChar('LODI',this)">🐶<span>LODI</span></div>
+    <div class="char" data-char="STAR-LORD" onclick="selectChar('STAR-LORD',this)">🧑‍🚀<span>STAR-LORD</span></div>
+    <div class="char" data-char="GAMORA" onclick="selectChar('GAMORA',this)">👩‍🦰<span>GAMORA</span></div>
+    <div class="char" data-char="DRAX" onclick="selectChar('DRAX',this)">💪<span>DRAX</span></div>
+    <div class="char" data-char="ROCKET" onclick="selectChar('ROCKET',this)">🦝<span>ROCKET</span></div>
+    <div class="char" data-char="GROOT" onclick="selectChar('GROOT',this)">🌳<span>GROOT</span></div>
+  </div>
+  <p>Controls: <b>⬅️ ➡️ / A D</b> = Galaw | <b>SPACE / ↑ / W</b> = Jump | <b>F / 🔥</b> = Baril | <b>E / 💎</b> = Special | <b>Phone:</b> Buttons sa baba</p>
+  <div>
+    <button class="y" onclick="showStory()">▶ PLAY STORY MODE</button>
+    <button class="g" onclick="startGame()">⚡ QUICK BATTLE</button>
+    <button class="b" onclick="toggleSound()">🔊 SOUND: <span id="soundState">ON</span></button>
+  </div>
+  <p style="font-size:11px;opacity:.7">Original Story by Ian Patrick Batungbacal | Guardians x Lodi x Werpanot | Save: LocalStorage</p>
+</div>
+
+<div id="controls">
+  <div><button ontouchstart="left=true" ontouchend="left=false" onmousedown="left=true" onmouseup="left=false">⬅️</button><button ontouchstart="right=true" ontouchend="right=false" onmousedown="right=true" onmouseup="right=false">➡️</button></div>
+  <div><button ontouchstart="doJump()" onmousedown="doJump()">⬆️</button><button style="background:#ff3b6b" ontouchstart="doShoot()" onmousedown="doShoot()">🔥</button><button style="background:#00ff88" ontouchstart="doSpecial()" onmousedown="doSpecial()">💎</button><button ontouchstart="showMenu()" onmousedown="showMenu()">📖</button></div>
+</div>
+
+<script>
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+window.addEventListener('resize',resize); resize();
+
+let selectedChar='LODI';
+let soundOn=true, gameRunning=false;
+let player={x:100,y:0,w:46,h:54,vx:0,vy:0,face:1,jump:0};
+let enemies=[], bullets=[], enemyBullets=[], particles=[], civs=[], gems=[], platforms=[], stars=[], tunnel={x:0,y:0,w:180,h:120};
+let score=0, wave=1, hp=100, gemsEaten=0, civCount=10, kills=0;
+let left=false, right=false, boss=null, bossHP=500, spawnTimer=0;
+let charStats={ 'LODI':{emoji:'🐶',color:'#d2691e',dmg:2,speed:5,desc:'Good Shokoy Dog - 10 Gems!'},
+  'STAR-LORD':{emoji:'🧑‍🚀',color:'#ff6b00',dmg:2,speed:5,desc:'Leader ng Guardians - Blaster!'},
+  'GAMORA':{emoji:'👩‍🦰',color:'#00ff88',dmg:3,speed:6,desc:'Deadliest Woman - Sword!'},
+  'DRAX':{emoji:'💪',color:'#888',dmg:4,speed:4,desc:'Destroyer - Super Lakas!'},
+  'ROCKET':{emoji:'🦝',color:'#8B4513',dmg:3,speed:6,desc:'Genius Raccoon - Big Gun!'},
+  'GROOT':{emoji:'🌳',color:'#00cc00',dmg:2,speed:4,desc:'I AM GROOT! - Heal!'} };
+
+function selectChar(c,el){ selectedChar=c; document.querySelectorAll('.char').forEach(function(e){ e.classList.remove('sel'); }); el.classList.add('sel'); showToast("✅ Pinili mo si "+c+" - "+charStats[c].desc); }
+function toggleSound(){ soundOn=!soundOn; document.getElementById('soundState').textContent=soundOn?"ON":"OFF"; }
+function speak(t){ if(!soundOn) return; try{ speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='tl-PH'; speechSynthesis.speak(u); }catch(e){} }
+function speakStory(){ speak(document.getElementById('storyText').textContent); }
+function showToast(msg){ let t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(function(){ t.style.display='none'; },2500); }
+function showMenu(){ gameRunning=false; document.getElementById('menu').style.display='flex'; document.getElementById('storyBox').style.display='none'; }
+function showStory(){
+  document.getElementById('menu').style.display='none';
+  document.getElementById('storyTitle').textContent="CHAPTER 1 - GUARDIANS x LODI vs WERPANOT";
+  document.getElementById('storyText').textContent="Si Werpanot, kinain nya 100% ng Earth. Yung mga inosenteng tao, nagtatago sa TUNNEL - sa ilalim ng lupa, sa Star City Tunnel, sa MRT Tunnel. Dumating ang Guardians of the Galaxy - Star-Lord, Gamora, Drax, Rocket, Groot - para tumulong kay Lodi! Pero DUMARAMI ang Animal Shokoys! Aso Shokoy, Pusa Shokoy, Manok Shokoy, Baboy Shokoy! Kailangan nyong protektahan ang Tunnel! Pag may nakapasok na Shokoy at nakain ang tao - GAME OVER! Ikaw si "+selectedChar+" - iligtas mo sila!";
+  document.getElementById('storyBox').style.display='block';
+  speak(document.getElementById('storyText').textContent);
+}
+function startGame(){
+  document.getElementById('menu').style.display='none';
+  document.getElementById('storyBox').style.display='none';
+  gameRunning=true; score=0; wave=1; hp=100; gemsEaten=0; civCount=10; kills=0;
+  enemies=[]; bullets=[]; enemyBullets=[]; particles=[]; gems=[]; platforms=[]; stars=[];
+  player.x=canvas.width/2; player.y=canvas.height-200; player.vx=0; player.vy=0;
+  tunnel={x:canvas.width/2-90, y:canvas.height-200, w:180, h:110};
+  civs=[];
+  for(let i=0;i<10;i++){ civs.push({x:tunnel.x+15+(i%5)*30, y:tunnel.y+40+Math.floor(i/5)*30, emoji:['🧑','👩','👧','👦','👶'][i%5], alive:true}); }
+  for(let i=0;i<80;i++){ stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height*0.6,s:Math.random()*2+0.5}); }
+  for(let i=0;i<3;i++){ platforms.push({x:150+i*350,y:canvas.height-250-(i%2)*70,w:140,h:16}); }
+  boss=null;
+  document.getElementById('bossWrap').style.display='none';
+  showToast("🌌 WAVE 1 START! Protektahan ang Tunnel! Ikaw si "+selectedChar+"!");
+  speak("Guardians versus Werpanot! Protektahan ang Tunnel!");
+  requestAnimationFrame(gameLoop);
+}
+function createParticles(x,y,color,n){ for(let i=0;i<n;i++){ particles.push({x:x,y:y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.5)*8-2,life:30,color:color,size:2+Math.random()*4}); } }
+function flash(){ let el=document.getElementById('flash'); el.style.opacity=1; setTimeout(function(){ el.style.opacity=0; },250); }
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'||e.key==='a') left=true;
+  if(e.key==='ArrowRight'||e.key==='d') right=true;
+  if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){ e.preventDefault(); doJump(); }
+  if(e.key==='f'||e.key==='F') doShoot();
+  if(e.key==='e'||e.key==='E') doSpecial();
+});
+document.addEventListener('keyup',function(e){
+  if(e.key==='ArrowLeft'||e.key==='a') left=false;
+  if(e.key==='ArrowRight'||e.key==='d') right=false;
+});
+function doJump(){ if(!gameRunning) return; if(player.jump<2){ player.vy=-14; player.jump++; } }
+function doShoot(){ if(!gameRunning) return; bullets.push({x:player.x+player.w/2, y:player.y+20, vx:12*player.face, life:60, dmg:charStats[selectedChar].dmg}); }
+function doSpecial(){
+  if(!gameRunning) return;
+  // Groot heal, others big blast
+  if(selectedChar==='GROOT'){ hp=Math.min(100,hp+30); showToast("🌳 I AM GROOT! +30 HP! Heal!"); }
+  else{
+    for(let i=-2;i<=2;i++){ bullets.push({x:player.x, y:player.y+20, vx:10*player.face+i*2, life:60, dmg:charStats[selectedChar].dmg+1}); }
+    showToast("💥 SPECIAL ATTACK! "+selectedChar+" - 5 Bullets!");
+  }
+  createParticles(player.x,player.y,'#ffe600',15);
+}
+function updateHUD(){
+  document.getElementById('hudWave').textContent=wave;
+  document.getElementById('hudChar').textContent=selectedChar;
+  document.getElementById('hudHP').textContent=Math.max(0,Math.floor(hp));
+  document.getElementById('hpFill').style.width=Math.max(0,hp)+"%";
+  document.getElementById('hudScore').textContent=score;
+  document.getElementById('hudEnemies').textContent=enemies.length+(boss?" + BOSS!":"");
+  document.getElementById('hudCiv').textContent=civCount+" / 10 SAFE";
+  document.getElementById('hudGems').textContent=gemsEaten+" / 10";
+}
+function spawnEnemy(){
+  let types=[
+    {emoji:'🐶',name:'Aso Shokoy',hp:2,speed:1.2},
+    {emoji:'🐱',name:'Pusa Shokoy',hp:2,speed:1.5},
+    {emoji:'🐔',name:'Manok Shokoy',hp:1,speed:1.8},
+    {emoji:'🐷',name:'Baboy Shokoy',hp:3,speed:0.9},
+    {emoji:'🐄',name:'Baka Shokoy',hp:4,speed:0.8},
+    {emoji:'🐴',name:'Kabayo Shokoy',hp:3,speed:1.6}
+  ];
+  let t=types[Math.floor(Math.random()*types.length)];
+  let fromLeft=Math.random()<0.5;
+  enemies.push({x:fromLeft? -50 : canvas.width+50, y:canvas.height-180, w:44,h:44, hp:t.hp, maxHp:t.hp, speed:t.speed+wave*0.1, dir:fromLeft?1:-1, emoji:t.emoji, name:t.name, targetTunnel:true});
+}
+function gameLoop(){
+  if(!gameRunning) return;
+  // player physics
+  let spd=charStats[selectedChar].speed + gemsEaten*0.2;
+  if(left){ player.vx=-spd; player.face=-1; }
+  else if(right){ player.vx=spd; player.face=1; }
+  else player.vx*=0.85;
+  player.vy+=0.7; player.x+=player.vx; player.y+=player.vy;
+  if(player.x<0) player.x=0;
+  if(player.x>canvas.width-player.w) player.x=canvas.width-player.w;
+  let groundY=canvas.height-120;
+  if(player.y+player.h>=groundY){ player.y=groundY-player.h; player.vy=0; player.jump=0; }
+  platforms.forEach(function(p){
+    if(player.x+player.w>p.x && player.x<p.x+p.w && player.y+player.h>=p.y && player.y+player.h<=p.y+18 && player.vy>=0){ player.y=p.y-player.h; player.vy=0; player.jump=0; }
+  });
+  // spawn - DUMARAMI!
+  spawnTimer++;
+  let spawnRate=Math.max(20, 80 - wave*6);
+  if(spawnTimer>spawnRate && enemies.length< 3+wave*2){
+    spawnTimer=0; spawnEnemy();
+    if(wave>=2 && Math.random()<0.4) spawnEnemy(); // dumarami!
+    if(wave>=4 && Math.random()<0.5) spawnEnemy();
+  }
+  // wave progression
+  if(kills>= wave*5){
+    wave++; kills=0; score+=50; hp=Math.min(100,hp+20);
+    showToast("🌌 WAVE "+wave+"! DUMARAMI ANG SHOKOYS! +50 Score +20 HP!");
+    speak("Wave "+wave+"! Dumarami ang Shokoys!");
+    if(wave===3 && !boss){
+      boss={x:canvas.width-200,y:canvas.height-260,w:90,h:110,hp:500,maxHp:500,dir:-1,speed:1,attack:0};
+      document.getElementById('bossWrap').style.display='block';
+      showToast("👹 WERPANOT DUMATING! BOSS FIGHT! Protektahan ang Tunnel!");
+      speak("Werpanot dumating! Boss fight!");
+    }
+    if(wave>=5 && gemsEaten<10){ gems.push({x:Math.random()*canvas.width,y:canvas.height-250}); }
+  }
+  // enemies - papunta sa Tunnel!
+  for(let ei=enemies.length-1;ei>=0;ei--){
+    let e=enemies[ei];
+    // target tunnel center
+    let targetX=tunnel.x+tunnel.w/2;
+    if(Math.abs(e.x-targetX)>20){ e.x+= (targetX>e.x? e.speed : -e.speed); }
+    else{
+      // nasa Tunnel na - kakainin tao!
+      if(civCount>0){
+        civCount--; civs[civCount].alive=false;
+        createParticles(e.x,e.y,'#ff0000',12); flash();
+        showToast("😱 "+e.name+" NAKAPASOK SA TUNNEL! Kinain nya 1 tao! "+civCount+" / 10 nalang!");
+        speak("May nakapasok sa Tunnel! Kinain nya ang tao!");
+        enemies.splice(ei,1);
+        if(civCount<=0){ gameOver("Naubos ang tao sa Tunnel! Kinain lahat ni Werpanot!"); return; }
+        continue;
+      }
+    }
+    // shoot at player sometimes
+    if(Math.random()<0.005){ enemyBullets.push({x:e.x,y:e.y,vx:(player.x>e.x?3:-3)}); }
+  }
+  // bullets
+  for(let bi=bullets.length-1;bi>=0;bi--){
+    let b=bullets[bi]; b.x+=b.vx; b.life--;
+    if(b.life<=0){ bullets.splice(bi,1); continue; }
+    let hit=false;
+    for(let ei=enemies.length-1;ei>=0;ei--){
+      let e=enemies[ei];
+      if(Math.abs(b.x-e.x)<30 && Math.abs(b.y-e.y)<30){
+        e.hp-=b.dmg; createParticles(e.x,e.y,'#00ffff',6); bullets.splice(bi,1); hit=true;
+        if(e.hp<=0){ enemies.splice(ei,1); kills++; score+=10; createParticles(e.x,e.y,'#ffe600',14); if(Math.random()<0.2){ gemsEaten=Math.min(10,gemsEaten+1); showToast("💎 +1 Gem! "+gemsEaten+"/10"); } }
+        break;
+      }
+    }
+    if(hit) continue;
+    if(boss && Math.abs(b.x-boss.x)<60 && Math.abs(b.y-boss.y)<60){
+      boss.hp-=b.dmg; createParticles(b.x,b.y,'#ffe600',6); bullets.splice(bi,1);
+      document.getElementById('bossHP').textContent=Math.max(0,boss.hp);
+      document.getElementById('bossFill').style.width=(Math.max(0,boss.hp)/boss.maxHp*100)+"%";
+      if(boss.hp<=0){ score+=500; boss=null; document.getElementById('bossWrap').style.display='none'; createParticles(canvas.width/2,canvas.height-200,'#ffe600',40); showToast("🎉 WERPANOT TALO! +500 Score! Pero may Wave pa!"); speak("Werpanot talo!"); }
+    }
+  }
+  // enemy bullets
+  for(let i=enemyBullets.length-1;i>=0;i--){
+    let b=enemyBullets[i]; b.x+=b.vx;
+    if(Math.abs(b.x-player.x)<25 && Math.abs(b.y-player.y)<30){ hp-=8; flash(); enemyBullets.splice(i,1); if(hp<=0){ gameOver("Natalo ka! Si "+selectedChar+" natalo ni Werpanot!"); return; } }
+  }
+  // boss AI - papunta rin sa Tunnel!
+  if(boss){
+    boss.x+=boss.speed*boss.dir;
+    if(boss.x<100||boss.x>canvas.width-100) boss.dir*=-1;
+    boss.attack++;
+    if(boss.attack>70){ boss.attack=0; enemyBullets.push({x:boss.x,y:boss.y,vx:(player.x>boss.x?4:-4)}); enemyBullets.push({x:boss.x,y:boss.y-20,vx:(player.x>boss.x?3:-3)}); }
+    if(Math.abs(boss.x-player.x)<60 && Math.abs(boss.y-player.y)<70){ hp-=0.7; flash(); if(hp<=0){ gameOver("Kinain ka ni Werpanot!"); return; } }
+    // boss sumusugod sa Tunnel
+    if(Math.abs(boss.x-(tunnel.x+tunnel.w/2))<100 && Math.random()<0.02){
+      if(civCount>0){ civCount-=2; if(civCount<0) civCount=0; showToast("👹 WERPANOT SUMUGOD SA TUNNEL! -2 Tao! "+civCount+" left!"); flash(); if(civCount<=0){ gameOver("Kinain ni Werpanot lahat ng tao sa Tunnel!"); return; } }
+    }
+  }
+  // win check - Wave 8 + boss dead
+  if(wave>=8 && !boss){
+    winGame(); return;
+  }
+  // draw
+  drawScene();
+  updateHUD();
+  requestAnimationFrame(gameLoop);
+}
+function drawScene(){
+  // space background
+  let grad=ctx.createLinearGradient(0,0,0,canvas.height);
+  grad.addColorStop(0,'#0b0b2a'); grad.addColorStop(0.6,'#2d1a4a'); grad.addColorStop(1,'#ff6b00');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#fff'; stars.forEach(function(s){ ctx.fillRect(s.x,s.y,s.s,s.s); });
+  // moon
+  ctx.fillStyle='#ffe600'; ctx.beginPath(); ctx.arc(canvas.width-100,70,38,0,Math.PI*2); ctx.fill();
+  // ground
+  let gy=canvas.height-120;
+  ctx.fillStyle='#4a2c00'; ctx.fillRect(0,gy,canvas.width,120);
+  ctx.fillStyle='#00ff88'; ctx.fillRect(0,gy,canvas.width,6);
+  // TUNNEL - important!
+  ctx.fillStyle='#222'; ctx.fillRect(tunnel.x, tunnel.y, tunnel.w, tunnel.h);
+  ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(tunnel.x+tunnel.w/2, tunnel.y+tunnel.h, 45, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle='#ffe600'; ctx.lineWidth=4; ctx.strokeRect(tunnel.x, tunnel.y, tunnel.w, tunnel.h);
+  ctx.fillStyle='#ffe600'; ctx.font='bold 13px Arial'; ctx.textAlign='center'; ctx.fillText('🚇 TUNNEL - SAFE ZONE', tunnel.x+tunnel.w/2, tunnel.y+18);
+  ctx.font='10px Arial'; ctx.fillText('Tago ng mga tao! Protektahan!', tunnel.x+tunnel.w/2, tunnel.y+32);
+  // civs inside tunnel
+  civs.forEach(function(c){
+    if(!c.alive) return;
+    ctx.font='22px Arial'; ctx.textAlign='center'; ctx.fillText(c.emoji, c.x, c.y);
+    ctx.font='8px Arial'; ctx.fillText('SAFE', c.x, c.y+12);
+  });
+  // platforms
+  platforms.forEach(function(p){ ctx.fillStyle='#8B4513'; ctx.fillRect(p.x,p.y,p.w,p.h); ctx.fillStyle='#654321'; ctx.fillRect(p.x,p.y+p.h-4,p.w,4); });
+  // gems
+  gems.forEach(function(g){ ctx.font='28px Arial'; ctx.textAlign='center'; ctx.fillText('💎', g.x, g.y); });
+  // enemies
+  enemies.forEach(function(e){
+    ctx.font='32px Arial'; ctx.textAlign='center'; ctx.fillText(e.emoji, e.x, e.y);
+    ctx.fillStyle='#fff'; ctx.font='bold 9px Arial'; ctx.fillText(e.name, e.x, e.y+18);
+    ctx.fillStyle='#333'; ctx.fillRect(e.x-20, e.y-22, 40, 5); ctx.fillStyle='#ff0000'; ctx.fillRect(e.x-20, e.y-22, 40*(e.hp/e.maxHp), 5);
+  });
+  // boss
+  if(boss){
+    ctx.shadowColor='#ff0000'; ctx.shadowBlur=18;
+    ctx.font='70px Arial'; ctx.textAlign='center'; ctx.fillText('👹', boss.x, boss.y);
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#ffe600'; ctx.font='bold 12px Arial'; ctx.fillText('WERPANOT', boss.x, boss.y+28);
+  }
+  // bullets
+  bullets.forEach(function(b){ ctx.fillStyle='#ffe600'; ctx.beginPath(); ctx.arc(b.x,b.y,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#ff00a8'; ctx.beginPath(); ctx.arc(b.x,b.y,2.5,0,Math.PI*2); ctx.fill(); });
+  enemyBullets.forEach(function(b){ ctx.fillStyle='#ff0000'; ctx.beginPath(); ctx.arc(b.x,b.y,5,0,Math.PI*2); ctx.fill(); });
+  // particles
+  particles.forEach(function(p,idx){ ctx.fillStyle=p.color; ctx.globalAlpha=p.life/30; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; p.x+=p.vx; p.y+=p.vy; p.vy+=0.2; p.life--; if(p.life<=0) particles.splice(idx,1); });
+  // player
+  ctx.save(); ctx.translate(player.x+player.w/2, player.y+player.h/2);
+  if(gemsEaten>=5){ ctx.shadowColor='#00ff88'; ctx.shadowBlur=15; }
+  ctx.font='42px Arial'; ctx.textAlign='center'; ctx.fillText(charStats[selectedChar].emoji, 0, 10);
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#fff'; ctx.font='bold 10px Arial'; ctx.fillText(selectedChar, 0, 32);
+  ctx.restore();
+  // mission text
+  ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(10,canvas.height-70,360,52);
+  ctx.fillStyle='#fff'; ctx.font='bold 12px Arial'; ctx.textAlign='left';
+  ctx.fillText('MISSION: Protektahan TUNNEL! Patayin Shokoys! Wave '+wave+' - Kills: '+kills+'/'+(wave*5), 20, canvas.height-48);
+  ctx.fillText('Groot: I AM GROOT! | Rocket: Baril! | Lodi: Gems!', 20, canvas.height-30);
+}
+function gameOver(reason){
+  gameRunning=false;
+  document.getElementById('menu').innerHTML='<h1>💀 GAME OVER</h1><p>'+reason+'<br>Score: '+score+' | Wave: '+wave+' | Tao naligtas: '+civCount+' / 10<br>Si Werpanot, kinain lahat...</p><button class="y" onclick="location.reload()">↺ TRY AGAIN - Protektahan Tunnel Ulit!</button>';
+  document.getElementById('menu').style.display='flex';
+  speak("Game Over! Kinain ang mga tao sa Tunnel!");
+}
+function winGame(){
+  gameRunning=false;
+  document.getElementById('menu').innerHTML='<h1>🎉 NANALO KAYO!</h1><p>Score: '+score+' | Wave: '+wave+' | Tao naligtas: '+civCount+' / 10 | Gems: '+gemsEaten+'/10<br><br>Guardians + Lodi, natalo si Werpanot!<br>Yung mga tao sa Tunnel, LIGTAS! Lumabas na sila!<br><br><b>"I AM GROOT!" - Groot</b><br><b>"Hindi kami mag-iisa!" - Lodi</b></p><button class="y" onclick="location.reload()">▶ PLAY AGAIN - Next Adventure!</button>';
+  document.getElementById('menu').style.display='flex';
+  speak("Nanalo kayo! Ligtas ang mga tao sa Tunnel!");
+}
+updateHUD();
+</script>
+</body>
+</html>
